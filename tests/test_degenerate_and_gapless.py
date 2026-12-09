@@ -28,18 +28,16 @@ sys.path.insert(0, os.path.join(REPO, "python"))
 
 mc = pytest.importorskip("magcalc", reason="pyMagCalc not installed (the oracle)")
 fmagcalc = pytest.importorskip("fmagcalc")
-pytestmark = pytest.mark.skipif(getattr(fmagcalc, "backend", None) != "ctypes",
-                                reason="fMagCalc compiled library unavailable")
+pytestmark = [pytest.mark.skipif(getattr(fmagcalc, "backend", None) != "ctypes",
+                                 reason="fMagCalc compiled library unavailable"),
+              pytest.mark.usefixtures("quiet_logging")]   # see tests/conftest.py
 
 A = 3.0
 
 
 def _calc(atoms, a, magstruct, J):
-    import logging
-
     from magcalc.generic_model import GenericSpinModel
 
-    logging.disable(logging.CRITICAL)
     cfg = {"crystal_structure": {"lattice_vectors": [[a, 0, 0], [0, 10, 0], [0, 0, 10]],
                                  "atoms_uc": atoms},
            "interactions": {"symmetry_rules": [

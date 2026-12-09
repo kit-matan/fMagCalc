@@ -35,7 +35,10 @@ Two mechanisms, because one is not enough:
 Escape hatch, mirroring `MAGCALC_SHADOW_GUARD=off`: set `MAGCALC_TEST_GUI=1` to
 skip both and get your interactive backend back. Do not set it for a gate run.
 """
+import logging
 import os
+
+import pytest
 
 if not os.environ.get("MAGCALC_TEST_GUI"):
     os.environ["MPLBACKEND"] = "Agg"
@@ -88,3 +91,28 @@ def pytest_runtest_setup(item):
         return
     if not matplotlib.get_backend().lower().startswith("agg"):
         matplotlib.use("Agg", force=True)
+
+
+@pytest.fixture(autouse=True)
+def _logging_is_on():
+    """Every test starts with logging enabled, whatever ran before it."""
+    logging.disable(logging.NOTSET)
+    yield
+
+
+@pytest.fixture
+def quiet_logging():
+    """Switch logging off for one test and put it back.
+
+    Never call `logging.disable(...)` directly in a test or a helper: it is
+    process-wide and nothing undoes it. Two tests here did, and the workspace gate
+    collects these tests in the same session as pyMagCalc's, whose config smoke test
+    passes a config only if it logged no ERROR and no unexpected WARNING. With
+    logging left off, that test saw nothing (pyMagCalc GAP_STATUS, 2026-12-09).
+    """
+    previous = logging.root.manager.disable
+    logging.disable(logging.CRITICAL)
+    try:
+        yield
+    finally:
+        logging.disable(previous)

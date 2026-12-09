@@ -42,9 +42,7 @@ def _has_backend():
 
 
 @pytest.mark.skipif(not _has_backend(), reason="fMagCalc ctypes backend unavailable")
-def test_pymagcalc_fortran_backend_matches_numpy_oracle():
-    import logging
-    logging.disable(logging.WARNING)
+def test_pymagcalc_fortran_backend_matches_numpy_oracle(quiet_logging):
     import magcalc as mc
     import spin_model as kfe
 
